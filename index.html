@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DUKA · Mfumo wa Mauzo na Stock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#EEF1F6;
+    --panel:#FFFFFF;
+    --navy:#0F1729;
+    --navy-2:#1A2540;
+    --navy-3:#26335A;
+    --amber:#FFB020;
+    --amber-dark:#E09400;
+    --teal:#0E9C8E;
+    --red:#E4572E;
+    --ink:#10182B;
+    --muted:#697086;
+    --border:#E2E6EE;
+    --font-display:'Sora',system-ui,sans-serif;
+    --font-body:'Inter',system-ui,sans-serif;
+    --font-mono:'JetBrains Mono',ui-monospace,'SF Mono',monospace;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:var(--font-body);background:var(--bg);color:var(--ink);}
+  ::selection{background:var(--amber);color:var(--navy);}
+  button{font-family:inherit;cursor:pointer;}
+  input,select{font-family:inherit;}
+
+  /* ---------- LOGIN ---------- */
+  #login-screen{
+    min-height:100vh;display:flex;align-items:center;justify-content:center;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(255,176,32,.14), transparent 45%),
+      radial-gradient(circle at 85% 80%, rgba(14,156,142,.16), transparent 50%),
+      var(--navy);
+    padding:20px;
+  }
+  .login-card{
+    width:100%;max-width:380px;background:var(--panel);border-radius:18px;
+    padding:36px 32px 32px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5);
+    position:relative;overflow:hidden;
+  }
+  .login-card::before{
+    content:"";position:absolute;top:0;left:0;right:0;height:5px;
+    background:linear-gradient(90deg,var(--amber),var(--teal));
+  }
+  .login-brand{display:flex;align-items:center;gap:10px;margin-bottom:6px;}
+  .login-brand .mark{
+    width:38px;height:38px;border-radius:10px;background:var(--navy);
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--font-mono);color:var(--amber);font-weight:700;font-size:15px;
+  }
+  .login-brand .name{font-family:var(--font-display);font-weight:800;font-size:20px;letter-spacing:.2px;}
+  .login-sub{color:var(--muted);font-size:13.5px;margin:0 0 26px;}
+  .field{margin-bottom:14px;}
+  .field label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px;}
+  .field input, .field select{
+    width:100%;padding:11px 13px;border:1.5px solid var(--border);border-radius:9px;
+    font-size:14.5px;background:#FAFBFD;transition:.15s;
+  }
+  .field input:focus, .field select:focus{outline:none;border-color:var(--amber);background:#fff;}
+  .btn{
+    border:none;border-radius:9px;padding:11px 18px;font-weight:700;font-size:14px;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.15s;
+  }
+  .btn-primary{background:var(--navy);color:#fff;width:100%;padding:12px;font-size:14.5px;}
+  .btn-primary:hover{background:var(--navy-2);}
+  .btn-amber{background:var(--amber);color:var(--navy);}
+  .btn-amber:hover{background:var(--amber-dark);}
+  .btn-ghost{background:transparent;color:var(--muted);border:1.5px solid var(--border);}
+  .btn-ghost:hover{border-color:var(--navy);color:var(--navy);}
+  .btn-danger{background:#FDEDE8;color:var(--red);}
+  .btn-danger:hover{background:var(--red);color:#fff;}
+  .btn-sm{padding:7px 12px;font-size:12.5px;border-radius:7px;}
+  .login-error{background:#FDEDE8;color:var(--red);font-size:13px;padding:9px 12px;border-radius:8px;margin-bottom:14px;display:none;font-weight:600;}
+  .login-hint{margin-top:18px;font-size:11.5px;color:var(--muted);text-align:center;line-height:1.6;}
+  .login-hint code{background:var(--bg);padding:2px 6px;border-radius:5px;font-family:var(--font-mono);}
+
+  /* ---------- APP SHELL ---------- */
+  #app{display:none;min-height:100vh;}
+  #app.active{display:flex;}
+  .sidebar{
+    width:230px;flex-shrink:0;background:var(--navy);color:#fff;
+    display:flex;flex-direction:column;position:sticky;top:0;height:100vh;
+  }
+  .sb-brand{padding:22px 20px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.08);}
+  .sb-brand .mark{
+    width:34px;height:34px;border-radius:9px;background:var(--amber);
+    display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);
+    color:var(--navy);font-weight:800;font-size:13px;flex-shrink:0;
+  }
+  .sb-brand .name{font-family:var(--font-display);font-weight:800;font-size:16.5px;}
+  .sb-brand .tag{font-size:10.5px;color:rgba(255,255,255,.45);letter-spacing:.5px;text-transform:uppercase;}
+  .sb-nav{flex:1;padding:14px 12px;overflow-y:auto;}
+  .sb-link{
+    display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:9px;
+    color:rgba(255,255,255,.65);font-size:13.5px;font-weight:600;margin-bottom:3px;
+    cursor:pointer;transition:.15s;border:none;background:transparent;width:100%;text-align:left;
+  }
+  .sb-link:hover{background:rgba(255,255,255,.06);color:#fff;}
+  .sb-link.active{background:var(--amber);color:var(--navy);}
+  .sb-link .ic{width:18px;text-align:center;font-family:var(--font-mono);font-size:12px;}
+  .sb-foot{padding:14px 20px 20px;border-top:1px solid rgba(255,255,255,.08);}
+  .sb-user{font-size:12.5px;color:rgba(255,255,255,.5);margin-bottom:10px;}
+  .sb-user b{color:#fff;display:block;font-size:13.5px;margin-bottom:1px;}
+  .sb-logout{width:100%;background:rgba(255,255,255,.08);color:#fff;border:none;padding:9px;border-radius:8px;font-size:12.5px;font-weight:600;}
+  .sb-logout:hover{background:rgba(255,255,255,.16);}
+
+  .main{flex:1;min-width:0;padding:26px 32px 60px;}
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px;flex-wrap:wrap;gap:12px;}
+  .topbar h1{font-family:var(--font-display);font-size:23px;font-weight:800;margin:0;}
+  .topbar .date{font-family:var(--font-mono);font-size:12.5px;color:var(--muted);background:var(--panel);padding:7px 12px;border-radius:8px;border:1px solid var(--border);}
+
+  .view{display:none;}
+  .view.active{display:block;animation:fadein .25s ease;}
+  @keyframes fadein{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+
+  /* ---------- CARDS / STATS ---------- */
+  .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:24px;}
+  .stat-card{
+    background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px 20px;
+    position:relative;overflow:hidden;
+  }
+  .stat-card .lbl{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:10px;}
+  .stat-card .val{font-family:var(--font-mono);font-size:24px;font-weight:700;letter-spacing:-.5px;}
+  .stat-card.amber{border-color:rgba(255,176,32,.4);}
+  .stat-card.amber .val{color:var(--amber-dark);}
+  .stat-card.teal{border-color:rgba(14,156,142,.35);}
+  .stat-card.teal .val{color:var(--teal);}
+  .stat-card.red .val{color:var(--red);}
+  .section-block{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:20px;}
+  .section-title{font-family:var(--font-display);font-weight:700;font-size:15.5px;margin:0 0 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+  .badge{font-family:var(--font-mono);font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:20px;background:var(--bg);color:var(--muted);}
+  .badge.low{background:#FDEDE8;color:var(--red);}
+  .badge.ok{background:#E8F7F4;color:var(--teal);}
+
+  /* ---------- TABLES ---------- */
+  table{width:100%;border-collapse:collapse;font-size:13.5px;}
+  thead th{
+    text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);
+    font-weight:700;padding:0 10px 10px;border-bottom:2px solid var(--border);
+  }
+  tbody td{padding:11px 10px;border-bottom:1px solid var(--border);vertical-align:middle;}
+  tbody tr:hover{background:#FAFBFD;}
+  .num{font-family:var(--font-mono);}
+  .tbl-wrap{overflow-x:auto;}
+  .empty-row td{text-align:center;color:var(--muted);padding:30px 10px;font-size:13px;}
+
+  /* ---------- FORMS ---------- */
+  .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:14px;}
+  .form-grid .field{margin-bottom:0;}
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap;}
+  .pill-tabs{display:flex;gap:6px;background:var(--bg);padding:4px;border-radius:9px;}
+  .pill-tabs button{background:transparent;border:none;padding:7px 14px;border-radius:7px;font-size:12.5px;font-weight:700;color:var(--muted);}
+  .pill-tabs button.active{background:var(--panel);color:var(--navy);box-shadow:0 1px 3px rgba(0,0,0,.08);}
+
+  select, input[type=text], input[type=number], input[type=date], input[type=password]{
+    padding:9px 11px;border:1.5px solid var(--border);border-radius:8px;font-size:13.5px;background:#FAFBFD;width:100%;
+  }
+  select:focus,input:focus{outline:none;border-color:var(--amber);background:#fff;}
+  label.small{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.4px;}
+
+  .toast{
+    position:fixed;bottom:22px;right:22px;background:var(--navy);color:#fff;padding:13px 18px;
+    border-radius:10px;font-size:13.5px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.25);
+    z-index:999;display:flex;align-items:center;gap:9px;transform:translateY(20px);opacity:0;transition:.25s;
+  }
+  .toast.show{transform:none;opacity:1;}
+  .toast.err{background:var(--red);}
+  .toast .dot{width:8px;height:8px;border-radius:50%;background:var(--amber);}
+
+  .icon-btn{background:transparent;border:none;color:var(--muted);padding:5px 7px;border-radius:6px;font-size:13px;}
+  .icon-btn:hover{background:var(--bg);color:var(--navy);}
+  .icon-btn.del:hover{background:#FDEDE8;color:var(--red);}
+
+  .empty-state{text-align:center;padding:50px 20px;color:var(--muted);}
+  .empty-state .big{font-family:var(--font-mono);font-size:34px;margin-bottom:8px;opacity:.4;}
+
+  @media(max-width:820px){
+    .sidebar{position:fixed;left:-230px;z-index:50;transition:.2s;box-shadow:0 0 0 100vw rgba(0,0,0,0);}
+    .sidebar.open{left:0;box-shadow:0 0 0 100vw rgba(0,0,0,.4);}
+    #app.active{display:block;}
+    .main{padding:18px 16px 50px;}
+    .menu-btn{display:inline-flex !important;}
+  }
+  .menu-btn{display:none;background:var(--navy);color:#fff;border:none;width:38px;height:38px;border-radius:9px;font-size:16px;align-items:center;justify-content:center;}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="mark">Sh</div>
+      <div class="name">DUKA</div>
+    </div>
+    <p class="login-sub">Mfumo wa Mauzo, Stock &amp; Faida — duka la electronics</p>
+    <div class="login-error" id="login-error"></div>
+    <form id="login-form">
+      <div class="field">
+        <label>Jina la mtumiaji</label>
+        <input type="text" id="li-username" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label>Nenosiri</label>
+        <input type="password" id="li-password" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="btn btn-primary">Ingia →</button>
+    </form>
+    <div class="login-hint">Akaunti ya kwanza: <code>admin</code> / <code>admin123</code><br>Taarifa zote zinahifadhiwa <b>ndani ya kivinjari hiki tu</b> (offline, bila mtandao). Ukibadili kivinjari au kompyuta, pakua nakala kwenye ukurasa wa "Hifadhi" kisha uirejeshe huko.</div>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app">
+  <div class="sidebar" id="sidebar">
+    <div class="sb-brand">
+      <div class="mark">Sh</div>
+      <div>
+        <div class="name">DUKA</div>
+        <div class="tag">electronics POS</div>
+      </div>
+    </div>
+    <nav class="sb-nav" id="sb-nav">
+      <button class="sb-link" data-view="dashboard"><span class="ic">▣</span> Dashboard</button>
+      <button class="sb-link" data-view="products"><span class="ic">▢</span> Sajili Bidhaa</button>
+      <button class="sb-link" data-view="sales"><span class="ic">$</span> Mauzo</button>
+      <button class="sb-link" data-view="stock"><span class="ic">▦</span> Stock</button>
+      <button class="sb-link" data-view="expenses"><span class="ic">−</span> Expenses</button>
+      <button class="sb-link" data-view="reports"><span class="ic">≡</span> Ripoti</button>
+      <button class="sb-link" data-view="backup"><span class="ic">⇅</span> Hifadhi</button>
+      <button class="sb-link" data-view="users" id="nav-users"><span class="ic">◍</span> Watumiaji</button>
+    </nav>
+    <div class="sb-foot">
+      <div class="sb-user"><b id="sb-user-name">—</b><span id="sb-user-role">—</span></div>
+      <button class="sb-logout" id="logout-btn">Toka (Logout)</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button class="menu-btn" id="menu-btn">☰</button>
+        <h1 id="view-title">Dashboard</h1>
+      </div>
+      <div class="date" id="topbar-date">—</div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="view" id="view-dashboard">
+      <div class="section-title" style="margin-bottom:10px;">LEO</div>
+      <div class="stat-grid">
+        <div class="stat-card amber"><div class="lbl">Mauzo Leo</div><div class="val" id="d-today-sales">Sh 0</div></div>
+        <div class="stat-card teal"><div class="lbl">Faida Leo</div><div class="val" id="d-today-profit">Sh 0</div></div>
+        <div class="stat-card"><div class="lbl">Bidhaa Zilizouzwa</div><div class="val" id="d-today-qty">0</div></div>
+        <div class="stat-card"><div class="lbl">Stock Iliyobaki</div><div class="val" id="d-stock-total">0</div></div>
+      </div>
+      <div class="section-title" style="margin-bottom:10px;">MWEZI HUU</div>
+      <div class="stat-grid">
+        <div class="stat-card amber"><div class="lbl">Mauzo Mwezi Huu</div><div class="val" id="d-month-sales">Sh 0</div></div>
+        <div class="stat-card teal"><div class="lbl">Faida Mwezi Huu</div><div class="val" id="d-month-profit">Sh 0</div></div>
+        <div class="stat-card"><div class="lbl">Thamani ya Stock</div><div class="val" id="d-stock-value">Sh 0</div></div>
+        <div class="stat-card red"><div class="lbl">Bidhaa Zinazoisha</div><div class="val" id="d-low-count">0</div></div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-title">Mauzo ya Karibuni <span class="badge" id="d-recent-count">0</span></div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Tarehe</th><th>Bidhaa</th><th>Kiasi</th><th>Bei ya Kuuza</th><th>Faida</th></tr></thead>
+          <tbody id="d-recent-body"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- PRODUCTS -->
+    <div class="view" id="view-products">
+      <div class="section-block">
+        <div class="section-title">Sajili Bidhaa Mpya</div>
+        <form id="product-form">
+          <div class="form-grid">
+            <div class="field"><label class="small">Code</label><input type="text" id="p-code" placeholder="CH-001" required></div>
+            <div class="field"><label class="small">Jina la Bidhaa</label><input type="text" id="p-name" placeholder="Charger Type-C" required></div>
+            <div class="field"><label class="small">Category</label>
+              <select id="p-category">
+                <option>Simu</option><option>Charger</option><option>Earphones</option>
+                <option>TV</option><option>Speaker</option><option>Accessories</option><option>Nyingine</option>
+              </select>
+            </div>
+            <div class="field"><label class="small">Brand</label><input type="text" id="p-brand" placeholder="Samsung"></div>
+            <div class="field"><label class="small">Bei ya Kununua (Sh)</label><input type="number" id="p-buy" min="0" required></div>
+            <div class="field"><label class="small">Bei ya Kuuza (Sh)</label><input type="number" id="p-sell" min="0" required></div>
+            <div class="field"><label class="small">Quantity Iliyoingia</label><input type="number" id="p-qty" min="0" value="0" required></div>
+          </div>
+          <input type="hidden" id="p-edit-id">
+          <div class="btn-row">
+            <button type="submit" class="btn btn-amber" id="p-submit-btn">+ Sajili Bidhaa</button>
+            <button type="button" class="btn btn-ghost" id="p-cancel-edit" style="display:none;">Ghairi</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="section-block">
+        <div class="section-title">Bidhaa Zote <span class="badge" id="p-total-count">0</span></div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Code</th><th>Jina</th><th>Category</th><th>Brand</th><th>Kununua</th><th>Kuuza</th><th>Stock</th><th>Faida/kipande</th><th></th></tr></thead>
+          <tbody id="products-body"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- SALES -->
+    <div class="view" id="view-sales">
+      <div class="section-block">
+        <div class="section-title">Rekodi Uuzaji</div>
+        <form id="sale-form">
+          <div class="form-grid">
+            <div class="field" style="grid-column:span 2;">
+              <label class="small">Chagua Bidhaa</label>
+              <select id="s-product" required></select>
+            </div>
+            <div class="field"><label class="small">Kiasi (Quantity)</label><input type="number" id="s-qty" min="1" value="1" required></div>
+            <div class="field"><label class="small">Bei ya Kuuza (kwa kipande)</label><input type="number" id="s-price" min="0" required></div>
+          </div>
+          <div id="s-preview" style="font-family:var(--font-mono);font-size:13px;color:var(--muted);margin-bottom:14px;"></div>
+          <button type="submit" class="btn btn-amber">Kamilisha Mauzo</button>
+        </form>
+      </div>
+      <div class="section-block">
+        <div class="section-title">Rekodi ya Mauzo <span class="badge" id="sales-count">0</span></div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Tarehe</th><th>Bidhaa</th><th>Kiasi</th><th>Bei/kipande</th><th>Jumla</th><th>Faida</th><th></th></tr></thead>
+          <tbody id="sales-body"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- STOCK -->
+    <div class="view" id="view-stock">
+      <div class="section-block">
+        <div class="section-title">Hali ya Stock
+          <span style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--muted);">
+            Kiwango cha tahadhari:
+            <input type="number" id="low-threshold" value="5" min="0" style="width:70px;padding:5px 8px;">
+          </span>
+        </div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Code</th><th>Jina</th><th>Category</th><th>Stock Iliyopo</th><th>Thamani ya Stock</th><th>Hali</th></tr></thead>
+          <tbody id="stock-body"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- EXPENSES -->
+    <div class="view" id="view-expenses">
+      <div class="section-block">
+        <div class="section-title">Ongeza Expense</div>
+        <form id="expense-form">
+          <div class="form-grid">
+            <div class="field" style="grid-column:span 2;"><label class="small">Maelezo</label><input type="text" id="e-desc" placeholder="Kodi ya duka, umeme, usafiri..." required></div>
+            <div class="field"><label class="small">Kiasi (Sh)</label><input type="number" id="e-amount" min="0" required></div>
+            <div class="field"><label class="small">Tarehe</label><input type="date" id="e-date" required></div>
+          </div>
+          <button type="submit" class="btn btn-amber">+ Ongeza Expense</button>
+        </form>
+      </div>
+      <div class="section-block">
+        <div class="section-title">Expenses Zote <span class="badge" id="e-total-badge">Sh 0</span></div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Tarehe</th><th>Maelezo</th><th>Kiasi</th><th></th></tr></thead>
+          <tbody id="expenses-body"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- REPORTS -->
+    <div class="view" id="view-reports">
+      <div class="section-block">
+        <div class="section-title">
+          Ripoti
+          <div class="pill-tabs" id="report-tabs">
+            <button data-r="siku" class="active">Ya Siku</button>
+            <button data-r="mwezi">Ya Mwezi</button>
+            <button data-r="bidhaa">Faida kwa Bidhaa</button>
+            <button data-r="best">Zinazouza Zaidi</button>
+            <button data-r="low">Zinazokaribia Kuisha</button>
+          </div>
+        </div>
+        <div style="margin-bottom:16px;display:flex;gap:10px;align-items:center;" id="report-filters">
+          <input type="date" id="r-date" style="max-width:180px;">
+          <input type="month" id="r-month" style="max-width:180px;display:none;">
+        </div>
+        <div id="report-summary" class="stat-grid" style="margin-bottom:18px;"></div>
+        <div class="tbl-wrap"><table>
+          <thead id="report-head"></thead>
+          <tbody id="report-body"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- BACKUP -->
+    <div class="view" id="view-backup">
+      <div class="section-block">
+        <div class="section-title">Hifadhi Nakala ya Taarifa (Backup)</div>
+        <p style="color:var(--muted);font-size:13.5px;line-height:1.6;margin:0 0 16px;">
+          Mfumo huu unahifadhi taarifa zako <b>ndani ya kivinjari (browser) cha kifaa hiki tu</b> — si kwenye mtandao wala server. Hii ina maana: (1) hakuna anayeweza kuiba taarifa zako mtandaoni, lakini (2) ukifuta "history/cache" ya kivinjari, ukibadilisha kompyuta, au ukifunga faili kwa kivinjari kingine, taarifa <b>hazitaonekana</b> mpaka uzirejeshe kutoka nakala.
+          Kwa hiyo, pakua nakala mara kwa mara (kila wiki au baada ya mauzo mengi) na uihifadhi mahali salama (WhatsApp binafsi, Google Drive, flash disk).
+        </p>
+        <div class="btn-row">
+          <button class="btn btn-amber" id="backup-btn">⬇ Pakua Nakala (.json)</button>
+          <label class="btn btn-ghost" style="cursor:pointer;">⬆ Rejesha kutoka Faili
+            <input type="file" id="restore-input" accept=".json,application/json" style="display:none;">
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- USERS -->
+    <div class="view" id="view-users">
+      <div class="section-block">
+        <div class="section-title">Ongeza Mtumiaji</div>
+        <form id="user-form">
+          <div class="form-grid">
+            <div class="field"><label class="small">Jina la Mtumiaji</label><input type="text" id="u-username" required></div>
+            <div class="field"><label class="small">Nenosiri</label><input type="password" id="u-password" required></div>
+            <div class="field"><label class="small">Role</label>
+              <select id="u-role"><option value="muuzaji">Muuzaji</option><option value="admin">Admin</option></select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-amber">+ Ongeza Mtumiaji</button>
+        </form>
+      </div>
+      <div class="section-block">
+        <div class="section-title">Watumiaji</div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Jina</th><th>Role</th><th></th></tr></thead>
+          <tbody id="users-body"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"><span class="dot"></span><span id="toast-msg"></span></div>
+
+<script>
+/* ================= STATE ================= */
+let PRODUCTS = [];
+let SALES = [];
+let EXPENSES = [];
+let USERS = [];
+let currentUser = null;
+let lowThreshold = 5;
+
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+const fmt = n => 'Sh ' + Math.round(n||0).toLocaleString('en-US');
+const todayStr = () => new Date().toISOString().slice(0,10);
+const monthStr = () => new Date().toISOString().slice(0,7);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+
+function showToast(msg, err){
+  const t = $('#toast');
+  $('#toast-msg').textContent = msg;
+  t.classList.toggle('err', !!err);
+  t.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(()=>t.classList.remove('show'), 2600);
+}
+
+/* ================= STORAGE (localStorage ya kivinjari - inafanya kazi OFFLINE kabisa) ================= */
+const STORE_PREFIX = 'duka_';
+async function loadAll(){
+  PRODUCTS = await safeGet('products', []);
+  SALES = await safeGet('sales', []);
+  EXPENSES = await safeGet('expenses', []);
+  USERS = await safeGet('users', null);
+  if(!USERS){
+    USERS = [{id:uid(), username:'admin', password:'admin123', role:'admin'}];
+    await saveUsers();
+  }
+  if(PRODUCTS.length === 0 && SALES.length === 0){
+    // seed sample data so the system isn't empty on first run
+    PRODUCTS = [
+      {id:uid(), code:'CH-001', name:'Charger Type-C', category:'Charger', brand:'Samsung', buying_price:15000, selling_price:25000, stock:20},
+      {id:uid(), code:'EP-002', name:'Earphones Wired', category:'Earphones', brand:'Infinix', buying_price:8000, selling_price:15000, stock:12},
+      {id:uid(), code:'TV-003', name:'Smart TV 43"', category:'TV', brand:'TCL', buying_price:420000, selling_price:520000, stock:4}
+    ];
+    await saveProducts();
+  }
+}
+async function safeGet(key, fallback){
+  try{
+    const raw = localStorage.getItem(STORE_PREFIX + key);
+    return raw ? JSON.parse(raw) : (fallback===null?null:fallback);
+  }catch(e){ return fallback===null?null:fallback; }
+}
+async function saveProducts(){ try{ localStorage.setItem(STORE_PREFIX+'products', JSON.stringify(PRODUCTS)); }catch(e){ showToast('Hifadhi imeshindwa (kifaa kimejaa?)', true); } }
+async function saveSales(){ try{ localStorage.setItem(STORE_PREFIX+'sales', JSON.stringify(SALES)); }catch(e){ showToast('Hifadhi imeshindwa (kifaa kimejaa?)', true); } }
+async function saveExpenses(){ try{ localStorage.setItem(STORE_PREFIX+'expenses', JSON.stringify(EXPENSES)); }catch(e){ showToast('Hifadhi imeshindwa (kifaa kimejaa?)', true); } }
+async function saveUsers(){ try{ localStorage.setItem(STORE_PREFIX+'users', JSON.stringify(USERS)); }catch(e){ showToast('Hifadhi imeshindwa (kifaa kimejaa?)', true); } }
+
+/* ---------- BACKUP / RESTORE ---------- */
+function downloadBackup(){
+  const data = {app:'DUKA', exported_at:new Date().toISOString(), products:PRODUCTS, sales:SALES, expenses:EXPENSES, users:USERS};
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `duka-nakala-${todayStr()}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  showToast('Nakala imepakuliwa. Ihifadhi mahali salama.');
+}
+async function restoreBackup(file){
+  if(currentUser.role!=='admin'){ showToast('Muuzaji hawezi kurejesha nakala.', true); return; }
+  if(!confirm('Hii itafuta taarifa zote za sasa na kuweka za faili hili. Una uhakika?')) return;
+  try{
+    const text = await file.text();
+    const data = JSON.parse(text);
+    if(!data || !Array.isArray(data.products)) throw new Error('bad file');
+    PRODUCTS = data.products||[];
+    SALES = data.sales||[];
+    EXPENSES = data.expenses||[];
+    USERS = (data.users && data.users.length) ? data.users : USERS;
+    await saveProducts(); await saveSales(); await saveExpenses(); await saveUsers();
+    renderAll();
+    showToast('Taarifa zimerejeshwa kikamilifu.');
+  }catch(err){
+    showToast('Faili hili si nakala sahihi ya DUKA.', true);
+  }
+}
+
+/* ================= LOGIN ================= */
+$('#login-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const u = $('#li-username').value.trim();
+  const p = $('#li-password').value;
+  const found = USERS.find(x => x.username.toLowerCase() === u.toLowerCase() && x.password === p);
+  if(!found){
+    $('#login-error').style.display='block';
+    $('#login-error').textContent = 'Jina la mtumiaji au nenosiri sio sahihi.';
+    return;
+  }
+  currentUser = found;
+  $('#login-screen').style.display='none';
+  $('#app').classList.add('active');
+  $('#sb-user-name').textContent = found.username;
+  $('#sb-user-role').textContent = found.role === 'admin' ? 'Admin' : 'Muuzaji';
+  $('#nav-users').style.display = found.role==='admin' ? 'flex' : 'none';
+  document.body.classList.toggle('is-admin', found.role==='admin');
+  renderAll();
+  switchView('dashboard');
+});
+
+$('#logout-btn').addEventListener('click', () => {
+  currentUser = null;
+  $('#app').classList.remove('active');
+  $('#login-screen').style.display='flex';
+  $('#li-username').value=''; $('#li-password').value='';
+});
+
+$('#menu-btn').addEventListener('click', () => $('#sidebar').classList.toggle('open'));
+
+/* ================= NAV ================= */
+$$('.sb-link').forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.view)));
+const viewTitles = {dashboard:'Dashboard', products:'Sajili Bidhaa', sales:'Mauzo', stock:'Stock', expenses:'Expenses', reports:'Ripoti', backup:'Hifadhi Nakala', users:'Watumiaji'};
+function switchView(name){
+  $$('.sb-link').forEach(b => b.classList.toggle('active', b.dataset.view===name));
+  $$('.view').forEach(v => v.classList.remove('active'));
+  $('#view-'+name).classList.add('active');
+  $('#view-title').textContent = viewTitles[name];
+  $('#sidebar').classList.remove('open');
+  if(name==='sales') fillProductSelect();
+  if(name==='reports') renderReport();
+}
+
+/* ================= CLOCK ================= */
+function tickClock(){
+  const d = new Date();
+  $('#topbar-date').textContent = d.toLocaleDateString('sw-TZ', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+}
+tickClock(); setInterval(tickClock, 60000);
+
+/* ================= RENDER ALL ================= */
+function renderAll(){
+  renderProducts();
+  renderSales();
+  renderStock();
+  renderExpenses();
+  renderUsers();
+  renderDashboard();
+}
+
+/* ---------- PRODUCTS ---------- */
+$('#product-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const editId = $('#p-edit-id').value;
+  const data = {
+    code: $('#p-code').value.trim(),
+    name: $('#p-name').value.trim(),
+    category: $('#p-category').value,
+    brand: $('#p-brand').value.trim(),
+    buying_price: Number($('#p-buy').value),
+    selling_price: Number($('#p-sell').value),
+  };
+  if(editId){
+    const prod = PRODUCTS.find(p=>p.id===editId);
+    const addedQty = Number($('#p-qty').value) || 0;
+    Object.assign(prod, data);
+    prod.stock = (prod.stock||0) + addedQty;
+    showToast('Bidhaa imesasishwa.');
+  } else {
+    PRODUCTS.push({id:uid(), ...data, stock: Number($('#p-qty').value)||0});
+    showToast('Bidhaa imesajiliwa.');
+  }
+  await saveProducts();
+  e.target.reset();
+  $('#p-edit-id').value='';
+  $('#p-submit-btn').textContent='+ Sajili Bidhaa';
+  $('#p-cancel-edit').style.display='none';
+  renderProducts(); renderStock(); renderDashboard();
+});
+$('#p-cancel-edit').addEventListener('click', () => {
+  $('#product-form').reset(); $('#p-edit-id').value='';
+  $('#p-submit-btn').textContent='+ Sajili Bidhaa';
+  $('#p-cancel-edit').style.display='none';
+});
+
+function renderProducts(){
+  const body = $('#products-body');
+  $('#p-total-count').textContent = PRODUCTS.length;
+  if(PRODUCTS.length===0){
+    body.innerHTML = `<tr class="empty-row"><td colspan="9">Hakuna bidhaa bado. Sajili bidhaa ya kwanza hapo juu.</td></tr>`;
+    return;
+  }
+  body.innerHTML = PRODUCTS.map(p => `
+    <tr>
+      <td class="num">${esc(p.code)}</td>
+      <td><b>${esc(p.name)}</b></td>
+      <td>${esc(p.category)}</td>
+      <td>${esc(p.brand||'—')}</td>
+      <td class="num">${fmt(p.buying_price)}</td>
+      <td class="num">${fmt(p.selling_price)}</td>
+      <td class="num">${p.stock}</td>
+      <td class="num" style="color:var(--teal);">${fmt(p.selling_price-p.buying_price)}</td>
+      <td style="white-space:nowrap;">
+        <button class="icon-btn" onclick="editProduct('${p.id}')" title="Hariri">✎</button>
+        <button class="icon-btn del" onclick="deleteProduct('${p.id}')" title="Futa">✕</button>
+      </td>
+    </tr>`).join('');
+}
+window.editProduct = id => {
+  const p = PRODUCTS.find(x=>x.id===id);
+  if(!p) return;
+  $('#p-code').value=p.code; $('#p-name').value=p.name; $('#p-category').value=p.category;
+  $('#p-brand').value=p.brand||''; $('#p-buy').value=p.buying_price; $('#p-sell').value=p.selling_price;
+  $('#p-qty').value=0;
+  $('#p-edit-id').value=p.id;
+  $('#p-submit-btn').textContent='💾 Hifadhi Mabadiliko (ongeza kwenye Quantity ukiingiza stock mpya)';
+  $('#p-cancel-edit').style.display='inline-flex';
+  switchView('products');
+  window.scrollTo({top:0,behavior:'smooth'});
+};
+window.deleteProduct = async id => {
+  if(currentUser.role!=='admin'){ showToast('Muuzaji hawezi kufuta bidhaa.', true); return; }
+  if(!confirm('Una uhakika unataka kufuta bidhaa hii?')) return;
+  PRODUCTS = PRODUCTS.filter(p=>p.id!==id);
+  await saveProducts();
+  renderProducts(); renderStock(); renderDashboard();
+  showToast('Bidhaa imefutwa.');
+};
+
+/* ---------- SALES ---------- */
+function fillProductSelect(){
+  const sel = $('#s-product');
+  sel.innerHTML = PRODUCTS.map(p => `<option value="${p.id}" data-price="${p.selling_price}" data-stock="${p.stock}">${esc(p.name)} (${esc(p.code)}) — stock: ${p.stock}</option>`).join('');
+  updateSalePreview();
+}
+$('#s-product').addEventListener('change', () => {
+  const opt = $('#s-product').selectedOptions[0];
+  if(opt) $('#s-price').value = opt.dataset.price;
+  updateSalePreview();
+});
+$('#s-qty').addEventListener('input', updateSalePreview);
+$('#s-price').addEventListener('input', updateSalePreview);
+function updateSalePreview(){
+  const opt = $('#s-product').selectedOptions[0];
+  if(!opt){ $('#s-preview').textContent=''; return; }
+  const prod = PRODUCTS.find(p=>p.id===opt.value);
+  const qty = Number($('#s-qty').value)||0;
+  const price = Number($('#s-price').value)||0;
+  const profit = (price - prod.buying_price) * qty;
+  $('#s-preview').innerHTML = `Jumla ya Mauzo: <b>${fmt(price*qty)}</b> &nbsp;·&nbsp; Faida: <b style="color:var(--teal)">${fmt(profit)}</b> &nbsp;·&nbsp; Stock baada ya kuuza: <b>${prod.stock-qty}</b>`;
+}
+$('#sale-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const opt = $('#s-product').selectedOptions[0];
+  if(!opt){ showToast('Hakuna bidhaa iliyochaguliwa.', true); return; }
+  const prod = PRODUCTS.find(p=>p.id===opt.value);
+  const qty = Number($('#s-qty').value);
+  const price = Number($('#s-price').value);
+  if(qty > prod.stock){ showToast('Stock haitoshi! Iliyopo: '+prod.stock, true); return; }
+  const profit = (price - prod.buying_price) * qty;
+  prod.stock -= qty;
+  SALES.unshift({id:uid(), product_id:prod.id, product_name:prod.name, product_code:prod.code, quantity:qty, selling_price:price, profit, date:todayStr(), datetime:new Date().toISOString()});
+  await saveProducts(); await saveSales();
+  e.target.reset(); $('#s-qty').value=1;
+  fillProductSelect();
+  renderSales(); renderStock(); renderDashboard();
+  showToast(`Mauzo yamekamilika: ${qty} × ${prod.name} → Faida ${fmt(profit)}`);
+});
+function renderSales(){
+  const body = $('#sales-body');
+  $('#sales-count').textContent = SALES.length;
+  if(SALES.length===0){ body.innerHTML = `<tr class="empty-row"><td colspan="7">Hakuna mauzo bado.</td></tr>`; return; }
+  body.innerHTML = SALES.map(s => `
+    <tr>
+      <td class="num">${s.date}</td>
+      <td><b>${esc(s.product_name)}</b> <span style="color:var(--muted);font-size:11.5px;">(${esc(s.product_code)})</span></td>
+      <td class="num">${s.quantity}</td>
+      <td class="num">${fmt(s.selling_price)}</td>
+      <td class="num">${fmt(s.selling_price*s.quantity)}</td>
+      <td class="num" style="color:var(--teal);">${fmt(s.profit)}</td>
+      <td><button class="icon-btn del" onclick="deleteSale('${s.id}')" title="Futa">✕</button></td>
+    </tr>`).join('');
+}
+window.deleteSale = async id => {
+  if(currentUser.role!=='admin'){ showToast('Muuzaji hawezi kufuta mauzo.', true); return; }
+  const s = SALES.find(x=>x.id===id);
+  if(!s) return;
+  if(!confirm('Kufuta mauzo haya kutarejesha stock. Endelea?')) return;
+  const prod = PRODUCTS.find(p=>p.id===s.product_id);
+  if(prod) prod.stock += s.quantity;
+  SALES = SALES.filter(x=>x.id!==id);
+  await saveSales(); await saveProducts();
+  renderSales(); renderStock(); renderDashboard();
+  showToast('Mauzo yamefutwa, stock imerejeshwa.');
+};
+
+/* ---------- STOCK ---------- */
+$('#low-threshold').addEventListener('input', () => { lowThreshold = Number($('#low-threshold').value)||0; renderStock(); renderDashboard(); });
+function renderStock(){
+  const body = $('#stock-body');
+  if(PRODUCTS.length===0){ body.innerHTML = `<tr class="empty-row"><td colspan="6">Hakuna bidhaa bado.</td></tr>`; return; }
+  body.innerHTML = PRODUCTS.slice().sort((a,b)=>a.stock-b.stock).map(p => {
+    const low = p.stock <= lowThreshold;
+    return `<tr>
+      <td class="num">${esc(p.code)}</td>
+      <td><b>${esc(p.name)}</b></td>
+      <td>${esc(p.category)}</td>
+      <td class="num">${p.stock}</td>
+      <td class="num">${fmt(p.stock*p.buying_price)}</td>
+      <td><span class="badge ${low?'low':'ok'}">${low?'INAKARIBIA KUISHA':'SAWA'}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+/* ---------- EXPENSES ---------- */
+$('#e-date').value = todayStr();
+$('#expense-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  EXPENSES.unshift({id:uid(), description:$('#e-desc').value.trim(), amount:Number($('#e-amount').value), date:$('#e-date').value});
+  await saveExpenses();
+  e.target.reset(); $('#e-date').value = todayStr();
+  renderExpenses();
+  showToast('Expense imeongezwa.');
+});
+function renderExpenses(){
+  const body = $('#expenses-body');
+  const total = EXPENSES.reduce((a,e)=>a+e.amount,0);
+  $('#e-total-badge').textContent = fmt(total);
+  if(EXPENSES.length===0){ body.innerHTML = `<tr class="empty-row"><td colspan="4">Hakuna expenses bado.</td></tr>`; return; }
+  body.innerHTML = EXPENSES.map(ex => `
+    <tr>
+      <td class="num">${ex.date}</td>
+      <td>${esc(ex.description)}</td>
+      <td class="num">${fmt(ex.amount)}</td>
+      <td><button class="icon-btn del" onclick="deleteExpense('${ex.id}')" title="Futa">✕</button></td>
+    </tr>`).join('');
+}
+window.deleteExpense = async id => {
+  if(currentUser.role!=='admin'){ showToast('Muuzaji hawezi kufuta expense.', true); return; }
+  EXPENSES = EXPENSES.filter(e=>e.id!==id);
+  await saveExpenses();
+  renderExpenses();
+  showToast('Expense imefutwa.');
+};
+
+/* ---------- BACKUP ---------- */
+$('#backup-btn').addEventListener('click', downloadBackup);
+$('#restore-input').addEventListener('change', async e => {
+  const file = e.target.files[0];
+  if(file) await restoreBackup(file);
+  e.target.value = '';
+});
+
+/* ---------- USERS ---------- */
+$('#user-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const username = $('#u-username').value.trim();
+  if(USERS.some(u=>u.username.toLowerCase()===username.toLowerCase())){ showToast('Jina hili tayari lipo.', true); return; }
+  USERS.push({id:uid(), username, password:$('#u-password').value, role:$('#u-role').value});
+  await saveUsers();
+  e.target.reset();
+  renderUsers();
+  showToast('Mtumiaji ameongezwa.');
+});
+function renderUsers(){
+  const body = $('#users-body');
+  body.innerHTML = USERS.map(u => `
+    <tr>
+      <td><b>${esc(u.username)}</b></td>
+      <td><span class="badge ${u.role==='admin'?'ok':''}">${u.role==='admin'?'Admin':'Muuzaji'}</span></td>
+      <td>${u.id!==currentUser.id ? `<button class="icon-btn del" onclick="deleteUser('${u.id}')" title="Futa">✕</button>` : '<span style="color:var(--muted);font-size:12px;">(wewe)</span>'}</td>
+    </tr>`).join('');
+}
+window.deleteUser = async id => {
+  if(currentUser.role!=='admin'){ return; }
+  if(!confirm('Futa mtumiaji huyu?')) return;
+  USERS = USERS.filter(u=>u.id!==id);
+  await saveUsers();
+  renderUsers();
+  showToast('Mtumiaji amefutwa.');
+};
+
+/* ---------- DASHBOARD ---------- */
+function renderDashboard(){
+  const t = todayStr(), m = monthStr();
+  const todaySales = SALES.filter(s=>s.date===t);
+  const monthSales = SALES.filter(s=>s.date.slice(0,7)===m);
+  const todayRevenue = todaySales.reduce((a,s)=>a+s.selling_price*s.quantity,0);
+  const todayProfit = todaySales.reduce((a,s)=>a+s.profit,0);
+  const todayQty = todaySales.reduce((a,s)=>a+s.quantity,0);
+  const monthRevenue = monthSales.reduce((a,s)=>a+s.selling_price*s.quantity,0);
+  const monthProfit = monthSales.reduce((a,s)=>a+s.profit,0);
+  const stockTotal = PRODUCTS.reduce((a,p)=>a+p.stock,0);
+  const stockValue = PRODUCTS.reduce((a,p)=>a+p.stock*p.buying_price,0);
+  const lowCount = PRODUCTS.filter(p=>p.stock<=lowThreshold).length;
+
+  $('#d-today-sales').textContent = fmt(todayRevenue);
+  $('#d-today-profit').textContent = fmt(todayProfit);
+  $('#d-today-qty').textContent = todayQty;
+  $('#d-stock-total').textContent = stockTotal;
+  $('#d-month-sales').textContent = fmt(monthRevenue);
+  $('#d-month-profit').textContent = fmt(monthProfit);
+  $('#d-stock-value').textContent = fmt(stockValue);
+  $('#d-low-count').textContent = lowCount;
+
+  const recent = SALES.slice(0,8);
+  $('#d-recent-count').textContent = SALES.length;
+  $('#d-recent-body').innerHTML = recent.length ? recent.map(s => `
+    <tr><td class="num">${s.date}</td><td>${esc(s.product_name)}</td><td class="num">${s.quantity}</td>
+    <td class="num">${fmt(s.selling_price)}</td><td class="num" style="color:var(--teal);">${fmt(s.profit)}</td></tr>
+  `).join('') : `<tr class="empty-row"><td colspan="5">Bado hakuna mauzo yaliyorekodiwa.</td></tr>`;
+}
+
+/* ---------- REPORTS ---------- */
+let currentReport = 'siku';
+$('#report-tabs').addEventListener('click', e => {
+  const btn = e.target.closest('button'); if(!btn) return;
+  $$('#report-tabs button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  currentReport = btn.dataset.r;
+  $('#r-date').style.display = currentReport==='siku' ? 'block':'none';
+  $('#r-month').style.display = currentReport==='mwezi' ? 'block':'none';
+  renderReport();
+});
+$('#r-date').value = todayStr();
+$('#r-month').value = monthStr();
+$('#r-date').addEventListener('change', renderReport);
+$('#r-month').addEventListener('change', renderReport);
+
+function renderReport(){
+  const head = $('#report-head'), body = $('#report-body'), summary = $('#report-summary');
+  if(currentReport==='siku'){
+    const date = $('#r-date').value || todayStr();
+    const rows = SALES.filter(s=>s.date===date);
+    const revenue = rows.reduce((a,s)=>a+s.selling_price*s.quantity,0);
+    const profit = rows.reduce((a,s)=>a+s.profit,0);
+    const exp = EXPENSES.filter(e=>e.date===date).reduce((a,e)=>a+e.amount,0);
+    summary.innerHTML = statCards([
+      ['Mauzo', fmt(revenue), 'amber'], ['Faida', fmt(profit), 'teal'],
+      ['Expenses', fmt(exp)], ['Faida Halisi', fmt(profit-exp), 'teal']
+    ]);
+    head.innerHTML = `<tr><th>Bidhaa</th><th>Kiasi</th><th>Bei/kipande</th><th>Jumla</th><th>Faida</th></tr>`;
+    body.innerHTML = rows.length ? rows.map(s=>`<tr><td>${esc(s.product_name)}</td><td class="num">${s.quantity}</td><td class="num">${fmt(s.selling_price)}</td><td class="num">${fmt(s.selling_price*s.quantity)}</td><td class="num" style="color:var(--teal)">${fmt(s.profit)}</td></tr>`).join('') : emptyRow(5,'Hakuna mauzo tarehe hii.');
+  }
+  else if(currentReport==='mwezi'){
+    const mo = $('#r-month').value || monthStr();
+    const rows = SALES.filter(s=>s.date.slice(0,7)===mo);
+    const revenue = rows.reduce((a,s)=>a+s.selling_price*s.quantity,0);
+    const profit = rows.reduce((a,s)=>a+s.profit,0);
+    const exp = EXPENSES.filter(e=>e.date.slice(0,7)===mo).reduce((a,e)=>a+e.amount,0);
+    summary.innerHTML = statCards([
+      ['Mauzo', fmt(revenue), 'amber'], ['Faida', fmt(profit), 'teal'],
+      ['Expenses', fmt(exp)], ['Faida Halisi', fmt(profit-exp), 'teal']
+    ]);
+    // group by day
+    const byDay = {};
+    rows.forEach(s=>{ byDay[s.date]=byDay[s.date]||{revenue:0,profit:0,qty:0}; byDay[s.date].revenue+=s.selling_price*s.quantity; byDay[s.date].profit+=s.profit; byDay[s.date].qty+=s.quantity; });
+    const days = Object.keys(byDay).sort().reverse();
+    head.innerHTML = `<tr><th>Tarehe</th><th>Bidhaa Zilizouzwa</th><th>Mauzo</th><th>Faida</th></tr>`;
+    body.innerHTML = days.length ? days.map(d=>`<tr><td class="num">${d}</td><td class="num">${byDay[d].qty}</td><td class="num">${fmt(byDay[d].revenue)}</td><td class="num" style="color:var(--teal)">${fmt(byDay[d].profit)}</td></tr>`).join('') : emptyRow(4,'Hakuna mauzo mwezi huu.');
+  }
+  else if(currentReport==='bidhaa'){
+    summary.innerHTML='';
+    const byProd = {};
+    SALES.forEach(s=>{ byProd[s.product_id]=byProd[s.product_id]||{name:s.product_name,code:s.product_code,qty:0,profit:0,revenue:0}; byProd[s.product_id].qty+=s.quantity; byProd[s.product_id].profit+=s.profit; byProd[s.product_id].revenue+=s.selling_price*s.quantity; });
+    const list = Object.values(byProd).sort((a,b)=>b.profit-a.profit);
+    head.innerHTML = `<tr><th>Bidhaa</th><th>Kiasi Kilichouzwa</th><th>Mauzo</th><th>Faida Jumla</th></tr>`;
+    body.innerHTML = list.length ? list.map(p=>`<tr><td><b>${esc(p.name)}</b> <span style="color:var(--muted);font-size:11px;">(${esc(p.code)})</span></td><td class="num">${p.qty}</td><td class="num">${fmt(p.revenue)}</td><td class="num" style="color:var(--teal)">${fmt(p.profit)}</td></tr>`).join('') : emptyRow(4,'Hakuna data ya mauzo bado.');
+  }
+  else if(currentReport==='best'){
+    summary.innerHTML='';
+    const byProd = {};
+    SALES.forEach(s=>{ byProd[s.product_id]=byProd[s.product_id]||{name:s.product_name,code:s.product_code,qty:0}; byProd[s.product_id].qty+=s.quantity; });
+    const list = Object.values(byProd).sort((a,b)=>b.qty-a.qty).slice(0,10);
+    head.innerHTML = `<tr><th>#</th><th>Bidhaa</th><th>Idadi Iliyouzwa</th></tr>`;
+    body.innerHTML = list.length ? list.map((p,i)=>`<tr><td class="num">${i+1}</td><td><b>${esc(p.name)}</b> <span style="color:var(--muted);font-size:11px;">(${esc(p.code)})</span></td><td class="num">${p.qty}</td></tr>`).join('') : emptyRow(3,'Hakuna data ya mauzo bado.');
+  }
+  else if(currentReport==='low'){
+    summary.innerHTML='';
+    const low = PRODUCTS.filter(p=>p.stock<=lowThreshold).sort((a,b)=>a.stock-b.stock);
+    head.innerHTML = `<tr><th>Code</th><th>Bidhaa</th><th>Stock Iliyopo</th><th>Kiwango cha Tahadhari</th></tr>`;
+    body.innerHTML = low.length ? low.map(p=>`<tr><td class="num">${esc(p.code)}</td><td><b>${esc(p.name)}</b></td><td class="num" style="color:var(--red)">${p.stock}</td><td class="num">${lowThreshold}</td></tr>`).join('') : emptyRow(4,'Hakuna bidhaa inayokaribia kuisha.');
+  }
+}
+function statCards(arr){ return arr.map(([lbl,val,cls])=>`<div class="stat-card ${cls||''}"><div class="lbl">${lbl}</div><div class="val">${val}</div></div>`).join(''); }
+function emptyRow(cols,msg){ return `<tr class="empty-row"><td colspan="${cols}">${msg}</td></tr>`; }
+
+function esc(s){ return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ================= INIT ================= */
+(async function init(){
+  await loadAll();
+})();
+</script>
+</body>
+</html>
